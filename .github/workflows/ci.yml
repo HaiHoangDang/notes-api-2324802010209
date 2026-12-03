@@ -24,10 +24,9 @@ jobs:
           node-version: 22
           cache: npm
 
-      # Đồng bộ lockfile lần đầu sau khi thêm supertest.
-      # Sau khi package-lock.json được cập nhật và commit, đổi thành npm ci.
+     
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci
 
       - name: Run automated tests
         run: npm test
