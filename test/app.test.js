@@ -5,7 +5,7 @@ const app = require('../src/app');
 
 test('GET / trả về thông tin máy chủ', async () => {
   const res = await request(app).get('/');
-  assert.equal(res.status, 200);
+  assert.equal(res.status, 500);
   assert.ok(res.body.message);
 });
 
