@@ -35,9 +35,11 @@ Không cố ý đưa assert sai vào `main`.
 
 ### 1. Cấu hình dự án
 
-Vercel sử dụng `api/index.js` làm function handler. Biến `ready` nằm ngoài hàm handler để một function instance tái sử dụng Promise kết nối MongoDB trong các invocation tiếp theo. Khi kết nối lỗi, Promise được xóa để invocation sau có thể thử lại.
+Vercel hiện hỗ trợ nhận diện ứng dụng Express trực tiếp từ entrypoint như `src/app.js`. Vì vậy repository xuất app Express từ `src/app.js`; không cần rewrite mọi URL về một đường dẫn `/api`. Cách này giữ nguyên đường dẫn `/`, `/auth/*` và `/notes/*` cho Express xử lý.
 
-`vercel.json` đặt region `sin1` (Singapore) để gần MongoDB Atlas ở Singapore và rewrite các đường dẫn về function API.
+Khi biến hệ thống `VERCEL` có mặt, middleware ở đầu `src/app.js` gọi `connectDB`. Promise `dbReady` nằm ngoài middleware nên các request trên cùng một function instance dùng lại kết nối. Khi kết nối lỗi, Promise được xóa để lần gọi sau thử lại. Các test CI không có `VERCEL` nên không kết nối cơ sở dữ liệu.
+
+`vercel.json` chọn region `sin1` (Singapore) để đặt function gần MongoDB Atlas Singapore.
 
 ### 2. Tạo deployment
 
