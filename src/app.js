@@ -10,7 +10,24 @@ mongoose.set('sanitizeFilter', true);
 
 const app = express();
 
-// Codespaces/Vercel đứng sau một reverse proxy theo cấu hình bài thực hành.
+// Vercel tái sử dụng app instance; chỉ kết nối MongoDB một lần trong mỗi instance.
+let dbReady;
+if (process.env.VERCEL) {
+  const { connectDB } = require('./db');
+
+  app.use(async (req, res, next) => {
+    if (!dbReady) {
+      dbReady = connectDB(process.env.MONGODB_URI).catch((error) => {
+        dbReady = undefined;
+        throw error;
+      });
+    }
+    await dbReady;
+    next();
+  });
+}
+
+// Codespaces/Vercel đứng sau reverse proxy.
 app.set('trust proxy', 1);
 app.use(helmet());
 app.use(express.json({ limit: '100kb' }));
