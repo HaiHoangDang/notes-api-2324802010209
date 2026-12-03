@@ -26,6 +26,6 @@
     "multer": "^2.0.2"
   },
   "devDependencies": {
-    "supertest": "^7.1.4"
+    "supertest": "^7.3.2"
   }
 }
