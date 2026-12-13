@@ -3,11 +3,13 @@ const multer = require('multer');
 const Note = require('../models/note');
 const { bucket } = require('../storage');
 const requireAuth = require('../middleware/auth');
+const requireDatabase = require('../middleware/database');
 
 const router = express.Router();
 
 // Mọi endpoint /notes đều yêu cầu JWT hợp lệ.
 router.use(requireAuth);
+router.use(requireDatabase);
 
 const upload = multer({
   storage: multer.memoryStorage(),
