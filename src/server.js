@@ -1,7 +1,6 @@
 require('dotenv').config();
 
 const app = require('./app');
-const { connectDB } = require('./db');
 
 const PORT = process.env.PORT || 3000;
 const jwtSecret = process.env.JWT_SECRET;
@@ -12,12 +11,7 @@ if (!jwtSecret || Buffer.byteLength(jwtSecret, 'utf8') < 32) {
   process.exit(1);
 }
 
-// Mở HTTP server trước. Nếu MongoDB đang lỗi, /health vẫn có thể trả 503.
+// Luôn mở HTTP server trước; health check và database middleware sẽ quản lý trạng thái kết nối.
 app.listen(PORT, () => {
   console.log(`API đang chạy tại cổng ${PORT}`);
-
-  // Kết nối nền với tối đa 5 lần thử và exponential backoff.
-  connectDB(process.env.MONGODB_URI, 5).catch((error) => {
-    console.error('MongoDB chưa sẵn sàng; API tiếp tục chạy ở trạng thái degraded:', error.message);
-  });
 });
