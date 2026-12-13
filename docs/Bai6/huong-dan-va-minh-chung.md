@@ -275,3 +275,30 @@ MongoDB là phụ thuộc bắt buộc cho đăng nhập và thao tác ghi chú.
 ### Câu 3. Exponential backoff giúp gì và có thể gây hại gì?
 
 Exponential backoff tăng khoảng nghỉ giữa các lần kết nối thất bại (1, 2, 4, 8 giây), tránh gửi yêu cầu liên tục đến Atlas đang quá tải hoặc mất kết nối. Tuy nhiên, nếu hàng nghìn instance cùng bắt đầu thử lại theo lịch cố định, các yêu cầu có thể dồn vào cùng thời điểm và tạo hiệu ứng thundering herd. Có thể cải tiến bằng random jitter, giới hạn số lần thử, circuit breaker, retry budget và chỉ thử lại lỗi tạm thời. Không nên tự động thử lại các thao tác ghi không idempotent nếu chưa có cơ chế chống ghi trùng.
+
+
+## 11. Ghi chú CI — cập nhật MongoDB driver bảo mật
+
+Lần chạy GitHub Actions hiện tại (run #47) có 5/5 test ứng dụng đạt, nhưng bước `npm audit --omit=dev --audit-level=critical` thất bại do phiên bản MongoDB Node.js driver mà Mongoose 8 kéo vào nằm trong dải bị cảnh báo. Không tắt bước audit và không dùng `npm audit fix --force` mà chưa kiểm tra thay đổi major.
+
+Bản vá được advisory hiện hành nêu cho MongoDB Node.js driver là 7.8.0 trở lên; cảnh báo OIDC mới hơn được vá từ 7.9.0. Mongoose 9.13.4 yêu cầu Node.js >=20.19.0 và phụ thuộc nhánh driver 7.9.x, phù hợp với Node.js 22 của Dockerfile/CI. Mongoose 9 là major upgrade nên phải kiểm thử ứng dụng trước khi coi là hoàn tất.
+
+Trong Codespaces, thực hiện tuần tự:
+
+```bash
+node -v
+npm install mongoose@9.13.4
+npm test
+npm list mongoose mongodb
+npm audit --omit=dev --audit-level=critical
+```
+
+Chỉ khi test và audit đạt mới ghi nhận kết quả. Sau đó kiểm tra login, tạo/đọc/cập nhật/xóa note và upload tệp trên môi trường lab, rồi commit lockfile mới:
+
+```bash
+git add package.json package-lock.json
+git commit -m "fix: update mongoose and MongoDB driver security patches"
+git push origin main
+```
+
+Nếu kiểm thử không tương thích, không triển khai phiên bản major mới; giữ bản triển khai hiện tại, xem hướng dẫn migration của Mongoose và xử lý từng lỗi trước khi deploy.
