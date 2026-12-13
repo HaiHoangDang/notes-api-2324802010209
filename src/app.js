@@ -107,7 +107,7 @@ const authLimiter = rateLimit({
   message: { error: 'Quá nhiều yêu cầu xác thực thất bại. Vui lòng thử lại sau 15 phút.' }
 });
 
-app.use('/auth', authLimiter, requireDatabase, authRouter);
+app.use('/auth', authLimiter, authRouter);
 app.use('/notes', notesRouter);
 
 // Express 5 tự chuyển lỗi từ route async đến middleware này.
