@@ -4,7 +4,6 @@ const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
 const mongoose = require('mongoose');
 const { connectDB } = require('./db');
-const requireDatabase = require('./middleware/database');
 const { register, metricsMiddleware } = require('./metrics');
 const notesRouter = require('./routes/notes');
 const authRouter = require('./routes/auth');
@@ -24,14 +23,12 @@ mongoose.connection.on('disconnected', () => {
   dbConnectionPromise = undefined;
 });
 
-function ensureDatabaseConnection() {
+function ensureDatabaseConnection(retries = 1) {
   if (mongoose.connection.readyState === 1) {
     return Promise.resolve(mongoose.connection);
   }
 
   if (!dbConnectionPromise) {
-    const retries = process.env.VERCEL ? 1 : 5;
-
     dbConnectionPromise = connectDB(process.env.MONGODB_URI, retries).catch((error) => {
       dbConnectionPromise = undefined;
       throw error;
@@ -56,7 +53,7 @@ app.get('/', (req, res) => {
 // Health check phụ thuộc MongoDB: 200 khi ping thành công, 503 khi DB không khả dụng.
 app.get('/health', async (req, res) => {
   try {
-    await ensureDatabaseConnection();
+    await ensureDatabaseConnection(1);
     await mongoose.connection.db.admin().ping();
 
     return res.status(200).json({
