@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
 const mongoose = require('mongoose');
 const { connectDB } = require('./db');
+const requireDatabase = require('./middleware/database');
 const { register, metricsMiddleware } = require('./metrics');
 const notesRouter = require('./routes/notes');
 const authRouter = require('./routes/auth');
@@ -97,21 +98,6 @@ if (process.env.ENABLE_METRICS === 'true') {
   });
 }
 
-// API cần dữ liệu MongoDB trả 503 có cấu trúc thay vì làm dừng tiến trình.
-app.use(['/auth', '/notes'], async (req, res, next) => {
-  try {
-    await ensureDatabaseConnection();
-    return next();
-  } catch (error) {
-    console.error('MongoDB không khả dụng:', error.message);
-    return res.status(503).json({
-      status: 'degraded',
-      db: 'down',
-      error: 'Dịch vụ dữ liệu tạm thời không khả dụng'
-    });
-  }
-});
-
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
@@ -121,7 +107,7 @@ const authLimiter = rateLimit({
   message: { error: 'Quá nhiều yêu cầu xác thực thất bại. Vui lòng thử lại sau 15 phút.' }
 });
 
-app.use('/auth', authLimiter, authRouter);
+app.use('/auth', authLimiter, requireDatabase, authRouter);
 app.use('/notes', notesRouter);
 
 // Express 5 tự chuyển lỗi từ route async đến middleware này.
