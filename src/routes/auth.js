@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/user');
+const requireDatabase = require('../middleware/database');
 
 const router = express.Router();
 
@@ -28,7 +29,7 @@ function readCredentials(body) {
   return { email: normalizedEmail, password };
 }
 
-router.post('/register', async (req, res) => {
+router.post('/register', (req, res, next) => {
   const cred = readCredentials(req.body);
 
   if (!cred) {
@@ -36,6 +37,11 @@ router.post('/register', async (req, res) => {
       error: 'Cần email hợp lệ và mật khẩu từ 8 ký tự (tối đa 72 byte)'
     });
   }
+
+  req.credentials = cred;
+  return next();
+}, requireDatabase, async (req, res) => {
+  const cred = req.credentials;
 
   if (await User.exists({ email: cred.email })) {
     return res.status(409).json({ error: 'Email đã được đăng ký' });
@@ -62,11 +68,18 @@ router.post('/register', async (req, res) => {
   }
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', (req, res, next) => {
   const cred = readCredentials(req.body);
-  const user = cred
-    ? await User.findOne({ email: cred.email }).select('+passwordHash')
-    : null;
+
+  if (!cred) {
+    return res.status(401).json({ error: 'Sai email hoặc mật khẩu' });
+  }
+
+  req.credentials = cred;
+  return next();
+}, requireDatabase, async (req, res) => {
+  const cred = req.credentials;
+  const user = await User.findOne({ email: cred.email }).select('+passwordHash');
 
   const ok = user && await bcrypt.compare(cred.password, user.passwordHash);
 
