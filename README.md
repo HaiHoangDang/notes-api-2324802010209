@@ -197,3 +197,16 @@ Các lỗi xác thực trả 401; ghi chú không thuộc người dùng trả 4
 Xem [Hướng dẫn kiểm thử bảo mật](docs/Bai4/kiem-thu-bao-mat.md), [Sơ đồ xác thực](docs/Bai4/luong-xac-thuc.md) và [Phân tích rủi ro](docs/Bai4/phan-tich-rui-ro.md).
 
 Các số liệu npm audit, Trivy và kích thước image phải được lấy từ lần chạy thực tế trên Codespaces; README không điền số minh họa.
+
+
+## Bài 6 – Giám sát và đảm bảo chất lượng dịch vụ
+
+Bài 6 bổ sung health check phụ thuộc MongoDB, exponential backoff, graceful degradation, Prometheus metrics, Grafana dashboard và kịch bản k6. Chạy stack lab bằng:
+
+```bash
+npm ci
+npm test
+docker compose up -d --build
+```
+
+Hướng dẫn chạy thử và danh sách minh chứng nằm tại [docs/Bai6/huong-dan-va-minh-chung.md](docs/Bai6/huong-dan-va-minh-chung.md). Số liệu k6, uptime, MTTD và MTTR phải được ghi từ lần kiểm thử thực tế.
