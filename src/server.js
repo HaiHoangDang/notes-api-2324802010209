@@ -12,13 +12,12 @@ if (!jwtSecret || Buffer.byteLength(jwtSecret, 'utf8') < 32) {
   process.exit(1);
 }
 
-connectDB(process.env.MONGODB_URI)
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`API đang chạy tại cổng ${PORT}`);
-    });
-  })
-  .catch((err) => {
-    console.error('Không kết nối được cơ sở dữ liệu:', err.message);
-    process.exit(1);
+// Mở HTTP server trước. Nếu MongoDB đang lỗi, /health vẫn có thể trả 503.
+app.listen(PORT, () => {
+  console.log(`API đang chạy tại cổng ${PORT}`);
+
+  // Kết nối nền với tối đa 5 lần thử và exponential backoff.
+  connectDB(process.env.MONGODB_URI, 5).catch((error) => {
+    console.error('MongoDB chưa sẵn sàng; API tiếp tục chạy ở trạng thái degraded:', error.message);
   });
+});
